@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Buscar Questões - Simulador de Provas{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-funnel"></i> Filtros de Busca</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" action="{% url 'search' %}">
+                    <div class="mb-3">
+                        <label class="form-label">Busca por Texto</label>
+                        {{ form.texto_busca }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Orgãos Publicos/Escolas/Universidades</label>
+                        {{ form.escola }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Banca</label>
+                        {{ form.organizacao }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Disciplina</label>
+                        {{ form.disciplina }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nível de Escolaridade</label>
+                        {{ form.nivel_escolaridade }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Profissão</label>
+                        {{ form.profissao }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ano</label>
+                        {{ form.ano }}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <h2 class="mb-4">Resultados da Busca</h2>
+
+        {% if page_obj %}
+            <p class="text-muted">{{ page_obj.paginator.count }} questão(ões) encontrada(s)</p>
+
+            {% for questao in page_obj %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="badge bg-primary">{{ questao.disciplina.nome }}</span>
+                            <span class="badge bg-secondary">{{ questao.ano }}</span>
+                        </div>
+                        <small class="text-muted">{{ questao.escola.nome }}</small>
+                    </div>
+                    <h5 class="card-title mt-3">{{ questao.pergunta_da_questao|truncatewords:30 }}</h5>
+                    <a href="{% url 'question_detail' questao.url_slug %}" class="btn btn-primary btn-sm">
+                        Resolver <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Paginação">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Anterior</a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Próximo</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Nenhuma questão encontrada. Tente ajustar os filtros.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

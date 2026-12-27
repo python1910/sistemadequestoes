@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Início - QUESTOES99.COM Simulador de PROVAS E QUESTÕES{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center mb-5">
+        <h1 class="display-4 fw-bold mb-4">Bem-vindo ao Simulador de PROVAS E QUESTÕES</h1>
+        <p class="lead text-muted">Pratique com questões reais de escolas, universidades e concursos públicos.</p>
+        <a href="{% url 'search' %}" class="btn btn-primary btn-lg mt-3">
+            <i class="bi bi-search"></i> Começar a Praticar
+        </a>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="card text-center p-4">
+            <div class="card-body">
+                <i class="bi bi-question-circle display-3 text-primary mb-3"></i>
+                <h3 class="fw-bold">{{ total_questoes }}</h3>
+                <p class="text-muted">Questões Disponíveis</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-4">
+            <div class="card-body">
+                <i class="bi bi-file-earmark-text display-3 text-success mb-3"></i>
+                <h3 class="fw-bold">{{ total_exames }}</h3>
+                <p class="text-muted">Provas Cadastrados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-4">
+            <div class="card-body">
+                <i class="bi bi-clock-history display-3 text-warning mb-3"></i>
+                <h3 class="fw-bold">40</h3>
+                <p class="text-muted">Questões por Dia</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if questoes_recentes %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Questões Recentes</h2>
+    </div>
+    {% for questao in questoes_recentes %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <span class="badge bg-primary mb-2">{{ questao.disciplina.nome }}</span>
+                <h5 class="card-title">{{ questao.pergunta_da_questao|truncatewords:20 }}</h5>
+                <p class="text-muted small">
+                    <i class="bi bi-building"></i> {{ questao.escola.nome }} |
+                    <i class="bi bi-calendar"></i> {{ questao.ano }}
+                </p>
+                <a href="{% url 'question_detail' questao.url_slug %}" class="btn btn-outline-primary btn-sm">
+                    Resolver Questão
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

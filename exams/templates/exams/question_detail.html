@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ questao.pergunta_da_questao|truncatewords:10 }} - Simulador de PROVAS/QUESTÕES{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-primary">{{ questao.disciplina.nome }}</span>
+                        <span class="badge bg-secondary">{{ questao.ano }}</span>
+                        <span class="badge bg-info">{{ questao.nivel_escolaridade.nome }}</span>
+                    </div>
+                    <small class="text-muted">
+                        <i class="bi bi-clock"></i> {{ remaining_questions }} questões restantes hoje
+                    </small>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-2">
+                    <i class="bi bi-building"></i> {{ questao.escola.nome }} |
+                    <i class="bi bi-briefcase"></i> {{ questao.organizacao.nome }}
+                </p>
+
+                <h4 class="card-title mb-4">{{ questao.pergunta_da_questao }}</h4>
+
+                {% if questao.pergunta_da_questao_com_imagem %}
+                <div class="text-center mb-4">
+                    <img src="{{ questao.pergunta_da_questao_com_imagem.url }}" alt="Imagem da questão" class="img-fluid rounded" style="max-height: 400px;">
+                </div>
+                {% endif %}
+
+                <div id="alternatives">
+                    <button class="alternative-btn" data-answer="A" onclick="checkAnswer('A')">
+                        <strong>A)</strong> {{ questao.resposta_alternativa1 }}
+                        <span class="check-icon"></span>
+                    </button>
+                    <button class="alternative-btn" data-answer="B" onclick="checkAnswer('B')">
+                        <strong>B)</strong> {{ questao.resposta_alternativa2 }}
+                        <span class="check-icon"></span>
+                    </button>
+                    <button class="alternative-btn" data-answer="C" onclick="checkAnswer('C')">
+                        <strong>C)</strong> {{ questao.resposta_alternativa3 }}
+                        <span class="check-icon"></span>
+                    </button>
+                    <button class="alternative-btn" data-answer="D" onclick="checkAnswer('D')">
+                        <strong>D)</strong> {{ questao.resposta_alternativa4 }}
+                        <span class="check-icon"></span>
+                    </button>
+                    {% if questao.resposta_alternativa5 %}
+                    <button class="alternative-btn" data-answer="E" onclick="checkAnswer('E')">
+                        <strong>E)</strong> {{ questao.resposta_alternativa5 }}
+                        <span class="check-icon"></span>
+                    </button>
+                    {% endif %}
+                </div>
+
+                <div id="result-message" class="mt-4" style="display: none;">
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'search' %}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Voltar para Busca
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let answered = false;
+
+    function checkAnswer(selected) {
+        if (answered) return;
+
+        fetch("{% url 'check_answer' questao.id %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ answer: selected })
+        })
+        .then(response => response.json())
+        .then(data => {
+            answered = true;
+
+            const buttons = document.querySelectorAll('.alternative-btn');
+            buttons.forEach(btn => {
+                const answer = btn.getAttribute('data-answer');
+                const icon = btn.querySelector('.check-icon');
+
+                if (answer === data.correct_answer) {
+                    btn.classList.add('correct');
+                    icon.innerHTML = '<i class="bi bi-check-circle-fill correct"></i>';
+                } else if (answer === selected && !data.correct) {
+                    btn.classList.add('incorrect');
+                    icon.innerHTML = '<i class="bi bi-x-circle-fill incorrect"></i>';
+                }
+
+                btn.style.pointerEvents = 'none';
+            });
+
+            const resultDiv = document.getElementById('result-message');
+            resultDiv.style.display = 'block';
+
+            if (data.correct) {
+                resultDiv.innerHTML = '<div class="alert alert-success"><i class="bi bi-check-circle-fill"></i> Parabéns! Você acertou!</div>';
+            } else {
+                resultDiv.innerHTML = '<div class="alert alert-danger"><i class="bi bi-x-circle-fill"></i> Resposta incorreta. A alternativa correta é <strong>' + data.correct_answer + '</strong>.</div>';
+            }
+        });
+    }
+</script>
+{% endblock %}
