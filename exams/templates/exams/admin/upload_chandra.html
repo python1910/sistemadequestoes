@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload com CHANDRA - Painel Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Painel Admin</a></li>
+                <li class="breadcrumb-item active">Upload CHANDRA</li>
+            </ol>
+        </nav>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-cpu"></i> Upload de Exame - Processador CHANDRA</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>CHANDRA + all-MiniLM-L6-v2:</strong> Utiliza o modelo Chandra para extração de texto e imagens de PDFs, com embeddings gerados pelo all-MiniLM-L6-v2.
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Título do Exame</label>
+                        {{ form.titulo }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Arquivo PDF</label>
+                        {{ form.arquivo_pdf }}
+                        <small class="text-muted">Selecione um arquivo PDF contendo as questões do exame.</small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Escola/Universidade</label>
+                            {{ form.escola }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Organização</label>
+                            {{ form.organizacao }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Disciplina</label>
+                            {{ form.disciplina }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nível de Escolaridade</label>
+                            {{ form.nivel_escolaridade }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Profissão (opcional)</label>
+                            {{ form.profissao }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ano</label>
+                            {{ form.ano }}
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-upload"></i> Processar com CHANDRA
+                        </button>
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

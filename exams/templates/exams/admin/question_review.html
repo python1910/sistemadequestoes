@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Revisar Questão - Painel Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Painel Admin</a></li>
+                <li class="breadcrumb-item">{{ exame.titulo }}</li>
+                <li class="breadcrumb-item active">Revisar Questão {{ questao_temp.numero_questao }}</li>
+            </ol>
+        </nav>
+
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>{{ remaining_count }}</strong> questão(ões) restante(s) para revisar neste exame.
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-pencil-square"></i> Revisar Questão {{ questao_temp.numero_questao }}
+                    <span class="badge bg-light text-dark">{{ questao_temp.metodo_processamento|upper }}</span>
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if has_image and image_data %}
+                    <div class="mb-4 text-center">
+                        <h5>Imagem Extraída:</h5>
+                        <img src="data:image/png;base64,{{ image_data }}" alt="Imagem da questão" class="img-fluid border rounded" style="max-height: 300px;">
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Pergunta da Questão</label>
+                        {{ form.pergunta_da_questao }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-bold">Alternativa A</label>
+                            {{ form.resposta_alternativa1 }}
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-bold">Alternativa B</label>
+                            {{ form.resposta_alternativa2 }}
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-bold">Alternativa C</label>
+                            {{ form.resposta_alternativa3 }}
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-bold">Alternativa D</label>
+                            {{ form.resposta_alternativa4 }}
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-bold">Alternativa E (opcional)</label>
+                            {{ form.resposta_alternativa5 }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <label class="form-label fw-bold text-danger">
+                            <i class="bi bi-check-circle"></i> Selecione a Resposta Correta:
+                        </label>
+                        <div class="d-flex flex-wrap gap-3 mt-2">
+                            {% for radio in form.resposta_correta %}
+                            <div class="form-check form-check-inline">
+                                {{ radio.tag }}
+                                <label class="form-check-label" for="{{ radio.id_for_label }}">
+                                    {{ radio.choice_label }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">URL Slug (deixe vazio para gerar automaticamente)</label>
+                            {{ form.url_slug }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ano</label>
+                            {{ form.ano }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Escola/Universidade</label>
+                            {{ form.escola }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Organização</label>
+                            {{ form.organizacao }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Disciplina</label>
+                            {{ form.disciplina }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Nível de Escolaridade</label>
+                            {{ form.nivel_escolaridade }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Profissão</label>
+                            {{ form.profissao }}
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-lg"></i> Salvar Questão e Continuar
+                        </button>
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+                            Voltar ao Painel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Painel do Administrador{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="bi bi-speedometer2"></i> Painel do Administrador</h1>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h3>{{ total_questoes }}</h3>
+                <p class="mb-0">Total de Questões</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h3>{{ exames_processados.count }}</h3>
+                <p class="mb-0">Exames Processados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <h3>{{ exames_pendentes.count }}</h3>
+                <p class="mb-0">Exames Pendentes</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h4><i class="bi bi-upload"></i> Upload de Exames</h4>
+        <p class="text-muted">Escolha o método de processamento do PDF:</p>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-file-earmark-code display-4 text-success"></i>
+                <h5 class="mt-3">DOCLING</h5>
+                <p class="small text-muted">Processamento com Docling + all-MiniLM-L6-v2</p>
+                <a href="{% url 'admin_upload_docling' %}" class="btn btn-success">
+                    <i class="bi bi-plus"></i> Upload
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-file-pdf display-4 text-danger"></i>
+                <h5 class="mt-3">PyMuPDF</h5>
+                <p class="small text-muted">Processamento com PyMuPDF + all-MiniLM-L6-v2</p>
+                <a href="{% url 'admin_upload_pymupdf' %}" class="btn btn-danger">
+                    <i class="bi bi-plus"></i> Upload
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-layers display-4 text-info"></i>
+                <h5 class="mt-3">DOCLING + PyMuPDF</h5>
+                <p class="small text-muted">Combinação: Texto via Docling, Imagens via PyMuPDF</p>
+                <a href="{% url 'admin_upload_docling_pymupdf' %}" class="btn btn-info">
+                    <i class="bi bi-plus"></i> Upload
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if exames_pendentes %}
+<div class="row">
+    <div class="col-12">
+        <h4><i class="bi bi-hourglass-split"></i> Exames Pendentes de Revisão</h4>
+    </div>
+</div>
+<div class="row">
+    {% for exame in exames_pendentes %}
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>{{ exame.titulo }}</h5>
+                <p class="text-muted small">
+                    {{ exame.escola.nome }} | {{ exame.ano }}<br>
+                    Método: <span class="badge bg-secondary">{{ exame.metodo_processamento }}</span>
+                </p>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'admin_review_questions' exame.id %}" class="btn btn-warning btn-sm">
+                        <i class="bi bi-pencil"></i> Revisar
+                    </a>
+                    <a href="{% url 'admin_reset_exame' exame.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Tem certeza que deseja resetar este exame? Todas as questões serão excluídas.')">
+                        <i class="bi bi-arrow-counterclockwise"></i> Resetar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if exames_processados %}
+<div class="row mt-4">
+    <div class="col-12">
+        <h4><i class="bi bi-check-circle"></i> Exames Processados</h4>
+    </div>
+</div>
+<div class="row">
+    {% for exame in exames_processados %}
+    <div class="col-md-4 mb-3">
+        <div class="card border-success">
+            <div class="card-body">
+                <h5>{{ exame.titulo }}</h5>
+                <p class="text-muted small">
+                    {{ exame.escola.nome }} | {{ exame.ano }}<br>
+                    Método: <span class="badge bg-success">{{ exame.metodo_processamento }}</span>
+                </p>
+                <a href="{% url 'admin_reset_exame' exame.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Tem certeza que deseja resetar este exame? Todas as questões serão excluídas.')">
+                    <i class="bi bi-arrow-counterclockwise"></i> Resetar
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
